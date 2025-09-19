@@ -2,12 +2,35 @@
 
 
 #include "UI/HUD/AuraHUD.h"
+#include "UI/Widgets/AuraUserWidget.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/WidgetController/OverlayWidgetController.h"
 
-void AAuraHUD::BeginPlay()
+UOverlayWidgetController* AAuraHUD::GetOverlayWidgetController(const FWidgetControllerParams& WCParams)
 {
-	Super::BeginPlay();
+	if (OverlayWidgetClass == nullptr)
+	{
+		OverlayWidgetController = NewObject<UOverlayWidgetController>(this,OverlayWidgetControllerClass);
+		OverlayWidgetController->SetWidgetControllerParams(WCParams);
+		
+		return OverlayWidgetController;
+	}
+	return OverlayWidgetController;
+}
 
-	UUserWidget* Widget = CreateWidget<UUserWidget>(GetWorld(),OverlayWidgetClass);
-	Widget->AddToViewport();
+void AAuraHUD::InitOverlay(APlayerController* PC, APlayerState* PS, UAbilitySystemComponent* ASC, UAttributeSet* AS)
+{
+	checkf(OverlayWidgetClass,TEXT("Overlay Widget Class uninitialized, please fill out BP_AuraHUD"));
+	checkf(OverlayWidgetControllerClass,TEXT("Overlay Widget Controller Class uninitialized, please fill out BP_AuraHUD"));
+	
+	
+	UUserWidget* Widget = CreateWidget<UUserWidget>(GetWorld(),OverlayWidgetClass);//建立要显示到屏幕上的主widget组件
+	OverlayWidget = Cast<UAuraUserWidget>(Widget);//转换
+
+	const FWidgetControllerParams WidgetControllerParams(PC,PS,ASC,AS);//这里调用了有参构造函数创建了类
+	UOverlayWidgetController* WidgetController = GetOverlayWidgetController(WidgetControllerParams);//调用类内创建的GetOverlayWidgetController函数
+	OverlayWidget->SetWidgetController(WidgetController);//设置上控制器,调用了Aurauserwidget中的函数
+	
+	
+	Widget->AddToViewport();//添加到视口
 }
