@@ -29,8 +29,8 @@ void AAuraHUD::InitOverlay(APlayerController* PC, APlayerState* PS, UAbilitySyst
 
 	const FWidgetControllerParams WidgetControllerParams(PC,PS,ASC,AS);//这里调用了有参构造函数创建了类
 	UOverlayWidgetController* WidgetController = GetOverlayWidgetController(WidgetControllerParams);//调用类内创建的GetOverlayWidgetController函数
-	OverlayWidget->SetWidgetController(WidgetController);//设置上控制器,调用了Aurauserwidget中的函数
 	
-	
+	OverlayWidget->SetWidgetController(WidgetController);//设置上控制器,调用了AuraUserWidget中的函数
+	WidgetController->BroadcastInitialValue();
 	Widget->AddToViewport();//添加到视口
 }
