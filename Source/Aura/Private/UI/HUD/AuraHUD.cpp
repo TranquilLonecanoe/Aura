@@ -8,7 +8,7 @@
 
 UOverlayWidgetController* AAuraHUD::GetOverlayWidgetController(const FWidgetControllerParams& WCParams)
 {
-	if (OverlayWidgetClass == nullptr)
+	if (OverlayWidgetController == nullptr)
 	{
 		OverlayWidgetController = NewObject<UOverlayWidgetController>(this,OverlayWidgetControllerClass);
 		OverlayWidgetController->SetWidgetControllerParams(WCParams);
@@ -24,7 +24,6 @@ void AAuraHUD::InitOverlay(APlayerController* PC, APlayerState* PS, UAbilitySyst
 	checkf(OverlayWidgetClass,TEXT("Overlay Widget Class uninitialized, please fill out BP_AuraHUD"));
 	checkf(OverlayWidgetControllerClass,TEXT("Overlay Widget Controller Class uninitialized, please fill out BP_AuraHUD"));
 	
-	
 	UUserWidget* Widget = CreateWidget<UUserWidget>(GetWorld(),OverlayWidgetClass);//建立要显示到屏幕上的主widget组件
 	OverlayWidget = Cast<UAuraUserWidget>(Widget);//转换
 
@@ -33,5 +32,5 @@ void AAuraHUD::InitOverlay(APlayerController* PC, APlayerState* PS, UAbilitySyst
 	
 	OverlayWidget->SetWidgetController(WidgetController);//设置上控制器,调用了AuraUserWidget中的函数
 	WidgetController->BroadcastInitialValue();
-	Widget->AddToViewport();//添加到视口
+	OverlayWidget->AddToViewport();//添加到视口
 }
