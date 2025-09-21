@@ -5,6 +5,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemInterface.h"
+#include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystem/AuraAttributeSet.h"
 #include "Components/SphereComponent.h"
 
@@ -12,38 +13,28 @@ AAuraEffectActor::AAuraEffectActor()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
-	SetRootComponent(Mesh);
-	
-	Sphere = CreateDefaultSubobject<USphereComponent>("Sphere");
-	Sphere->SetupAttachment(GetRootComponent());
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(FName("SceneRoot")));
 }
 
 void AAuraEffectActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	Sphere->OnComponentBeginOverlap.AddDynamic(this,&AAuraEffectActor::OnOverlap);
-	Sphere->OnComponentEndOverlap.AddDynamic(this,&AAuraEffectActor::EndOverlap);
 }
 
-void AAuraEffectActor::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& HitResult)
+void AAuraEffectActor::ApplyEffectToTarget(AActor* Target, TSubclassOf<UGameplayEffect> GameplayEffectClass)
 {
-	if (IAbilitySystemInterface* ASCInterface = Cast<IAbilitySystemInterface>(OtherActor))
-	{
-		const UAuraAttributeSet* AuraAttributesSet = Cast<UAuraAttributeSet>(ASCInterface->GetAbilitySystemComponent()->GetAttributeSet(UAuraAttributeSet::StaticClass()));
-		//结尾的UAuraAttributeSet::StaticClass()是因为函数参数为一个AttributeSet类的TSubclass，所以前缀满足是AttributeSet类，后缀满足是TSubclass
-		UAuraAttributeSet* MutableAuraAttribute = const_cast<UAuraAttributeSet*>(AuraAttributesSet);
-		MutableAuraAttribute->SetHealth(AuraAttributesSet->GetHealth() + 25.f);
-		MutableAuraAttribute->SetMana(AuraAttributesSet->GetMana() - 25.f);
-		Destroy();
-	}
-}
 
-void AAuraEffectActor::EndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
-	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
-{
+	UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Target);
+	if (TargetASC) return;
+
+	checkf(GameplayEffectClass,TEXT("not initialize GameplayEffectClass"));
+	FGameplayEffectContextHandle EffectContextHandle = TargetASC->MakeEffectContext();//游戏效果上下文处理器，作用像增强输入上下文一样，可以在里面写伤害类型，伤害大小
+	EffectContextHandle.AddSourceObject(this);
+	FGameplayEffectSpecHandle EffectSpecHandle = TargetASC->MakeOutgoingSpec(GameplayEffectClass,1.f,EffectContextHandle);//游戏效果简易处理器，比游戏效果处理器功能少，但性能好，创建需要接收游戏效果类，等级设定，游戏效果上下文处理器
+	TargetASC->ApplyGameplayEffectSpecToSelf(*EffectSpecHandle.Data.Get());//这里需要一个FGameplayEffectSpec类型，使用了FGameplayEffectSpecHandle的函数来获取
+	//解引用与指针化：引用和指针都是指针,都是 int* xxx = & x 方式。所以如果参数要求为int& x，那么就要传入一个常量，反之要求为int* xxx，就要传入一个指针。可以通过在指针前面加一个*将指针转为常量，在常量前加一个&将常量转为指针
+	
 }
 
 
