@@ -4,6 +4,7 @@
 #include "Character/AuraCharacterBase.h"
 
 #include "AbilitySystemComponent.h"
+#include "AbilitySystem/AuraAbilitySystemComponent.h"
 
 AAuraCharacterBase::AAuraCharacterBase()
 {
@@ -42,7 +43,16 @@ void AAuraCharacterBase::InitializeAttributes() const
 	ApplyEffectToSelf(DefaultVitalAttribute,1.f);
 }
 
+void AAuraCharacterBase::AddCharacterAbilities()
+{
+	if (!HasAuthority()) return;
+
+	UAuraAbilitySystemComponent* ASC = Cast<UAuraAbilitySystemComponent>(GetAbilitySystemComponent());
+	ASC->AddCharacterAbilities(StartAbilities);
+}
+
 void AAuraCharacterBase::InitAbilityActorInfo()
 {
+
 }
 
