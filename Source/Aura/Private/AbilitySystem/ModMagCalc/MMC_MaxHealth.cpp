@@ -33,6 +33,7 @@ float UMMC_MaxHealth::CalculateBaseMagnitude_Implementation(const FGameplayEffec
 	//取最大值操作
 	Vigor = FMath::Max(Vigor,0.f);
 
+	//这里我们是通过效果上下文的源对象拿到角色，所以效果上下文必须设置好源对象
 	ICombatInterface* CombatInterface = Cast<ICombatInterface>(Spec.GetContext().GetSourceObject());
 	const int32 PlayerLevel = CombatInterface->GetPlayerLevel();
 	
