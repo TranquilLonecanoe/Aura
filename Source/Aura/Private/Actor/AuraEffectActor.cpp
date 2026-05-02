@@ -6,11 +6,12 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "GameplayEffectTypes.h"
+#include "Kismet/KismetMathLibrary.h"
 
 
 AAuraEffectActor::AAuraEffectActor()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(FName("SceneRoot")));
 }
@@ -18,7 +19,11 @@ AAuraEffectActor::AAuraEffectActor()
 void AAuraEffectActor::BeginPlay()
 {
 	Super::BeginPlay();
+}
 
+void AAuraEffectActor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
 }
 
 void AAuraEffectActor::ApplyEffectToTarget(AActor* TargetActor, TSubclassOf<UGameplayEffect> GameplayEffectClass)
@@ -44,6 +49,29 @@ void AAuraEffectActor::ApplyEffectToTarget(AActor* TargetActor, TSubclassOf<UGam
 	}
 }
 
+void AAuraEffectActor::InitialEffectActorMovement()
+{
+	InitialLocation = GetActorLocation();
+	InitialRotation = GetActorRotation();
+	CalculateRotation = InitialRotation;
+}
+
+void AAuraEffectActor::EffectActorMovement(float DeltaTime)
+{
+	RunningTime += DeltaTime;
+
+	if (bRotate)
+	{
+		FRotator NewRotation = FRotator(0.f,DeltaTime * RotationRate,0.f);
+		CalculateRotation = UKismetMathLibrary::ComposeRotators(CalculateRotation,NewRotation);
+	}
+	if (bSinMovement)
+	{
+		if (SinRate > 2 * PI) SinRate = SinRate - 2 * PI;
+		CalculateLocation = InitialLocation + FVector(0.f,0.f,SinAmplitude * FMath::Sin(RunningTime * SinRate));
+	}
+}
+
 void AAuraEffectActor::OnOverlap(AActor* TargetActor)
 {
 	if (TargetActor->ActorHasTag(FName("Enemy")) && !bApplyEffectToEnemies) return;
@@ -57,6 +85,7 @@ void AAuraEffectActor::OnOverlap(AActor* TargetActor)
 	}
 	if (InfiniteEffectApplicationPolicy == EEffectApplicationPolicy::ApplyOnOverlap)
 	{
+		
 		ApplyEffectToTarget(TargetActor,InfiniteGameplayEffectClass);
 	}
 }

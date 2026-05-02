@@ -4,8 +4,10 @@
 #include "UI/WidgetController/AttributeMenuWidgetController.h"
 
 // #include "AuraGameplayTags.h"
+#include "AbilitySystem/AuraAbilitySystemComponent.h"
 #include "AbilitySystem/AuraAttributeSet.h"
 #include "AbilitySystem/Data/AttributeInfo.h"
+#include "Player/AuraPlayerState.h"
 
 void UAttributeMenuWidgetController::BroadcastInitialValue()
 {
@@ -14,10 +16,10 @@ void UAttributeMenuWidgetController::BroadcastInitialValue()
 	for (auto& Pair:AS->TagsToAttributes)
 	{
 		FAuraAttributeInfo Info = AttributeInfo->FindAttributeInfoForTag(Pair.Key);
-		FGameplayAttribute Attr = Pair.Value();
-		Info.AttributeValue = Attr.GetNumericValue(AS);
+		Info.AttributeValue = Pair.Value().GetNumericValue(AS);
 		AttributeInfoDelegate.Broadcast(Info);
 	}
+	AttributePointsChangedDelegate.Broadcast(GetAuraPS()->GetAttributePoints());
 }
 
 void UAttributeMenuWidgetController::BindCallbacksToDependencies()
@@ -34,5 +36,16 @@ void UAttributeMenuWidgetController::BindCallbacksToDependencies()
 			}
 		);
 	}
-	
+	GetAuraPS()->OnAttributePointsChangedDelegate.AddLambda(
+		[this](int32 Points)
+		{
+			AttributePointsChangedDelegate.Broadcast(Points);
+		}
+	);
+}
+
+void UAttributeMenuWidgetController::UpgradedAttributes(const FGameplayTag& AttributeTag)
+{
+	UAuraAbilitySystemComponent* AuraASC = Cast<UAuraAbilitySystemComponent>(AbilitySystemComponent);
+	AuraASC->UpgradedAttributes(AttributeTag);
 }

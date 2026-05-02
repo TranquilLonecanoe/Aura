@@ -4,7 +4,9 @@
 #include "AbilitySystem/AbilityTasks/TargetDataUnderMouse.h"
 
 #include "AbilitySystemComponent.h"
- 
+#include "Aura/Aura.h"
+#include "Player/AuraPlayerController.h"
+
 UTargetDataUnderMouse* UTargetDataUnderMouse::CreateTargetDataUnderMouse(UGameplayAbility* OwningAbility)
 {
 	UTargetDataUnderMouse* MyObj = NewAbilityTask<UTargetDataUnderMouse>(OwningAbility);
@@ -21,7 +23,7 @@ void UTargetDataUnderMouse::Activate()
 	}
 	else
 	{
-		//我们在服务器，所以要监听目标数据
+		//我们在客户端，所以要监听目标数据
 		FGameplayAbilitySpecHandle SpecHandle = GetAbilitySpecHandle();
 		FPredictionKey ActivationPredictionKey = GetActivationPredictionKey();
 		AbilitySystemComponent.Get()->AbilityTargetDataSetDelegate(SpecHandle,ActivationPredictionKey).AddUObject(this,&UTargetDataUnderMouse::OnTargetDataReplicatedCallback);
@@ -41,9 +43,14 @@ void UTargetDataUnderMouse::SendMouseCursorData()
 	FScopedPredictionWindow ScopedPrediction(AbilitySystemComponent.Get());
 
 	//这里的Ability在我们用静态函数实例化时设置为了自身，既调用它的游戏能力类
-	APlayerController* PC = Ability->GetCurrentActorInfo()->PlayerController.Get();
+	AAuraPlayerController* PC = Cast<AAuraPlayerController>(Ability->GetCurrentActorInfo()->PlayerController.Get());
+	ECollisionChannel CollisionChannel = ECC_Target;
+	if (PC->MagicCircle)
+	{
+		 CollisionChannel = ECC_ExcludePlayer;
+	}
 	FHitResult CursorHit;
-	PC->GetHitResultUnderCursor(ECC_Visibility,false,CursorHit);
+	PC->GetHitResultUnderCursor(CollisionChannel,false,CursorHit);
 
 	FGameplayAbilityTargetDataHandle DataHandle;
 	//使用new方法创建对象指针
