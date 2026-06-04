@@ -17,7 +17,6 @@ class AURA_API UAuraInputComponent : public UEnhancedInputComponent
 public:
 	template<class UserClass,typename PressedFuncType,typename ReleasedFuncType,typename HeldFuncType>
 	void BindAbilityAction(const UAuraInputConfig* InputConfig,UserClass* Object,PressedFuncType PressedFunc,ReleasedFuncType ReleasedFunc,HeldFuncType HeldFunc);
-	
 };
 
 template <class UserClass, typename PressedFuncType, typename ReleasedFuncType, typename HeldFuncType>
@@ -40,7 +39,7 @@ void UAuraInputComponent::BindAbilityAction(const UAuraInputConfig* InputConfig,
 			}
 			if (ReleasedFunc)
 			{
-				BindAction(Action.InputAction,ETriggerEvent::Completed,Object,ReleasedFunc, Action.InputTag);
+				BindAction(Action.InputAction,ETriggerEvent::Completed,Object,ReleasedFunc,Action.InputTag);
 			}
 		}
 	}
